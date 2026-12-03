@@ -1,1 +1,795 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="An evidence-led interactive reconstruction and critical assessment of the December 2026 draft EHDS Data Quality and Utility Label, with worked examples, scoring, traceability and findings.">
+<link rel="canonical" href="https://agilehealthinformatics.com/resources/explainers/ehds-data-quality-utility-label/">
+<title>EHDS Data Quality and Utility Label: What Does It Measure? | Agile Health Informatics Ltd</title>
+<style>
+/* VOICE: a regulator's working paper, exact and calm; reconstruction kept apart from critique and proposal.
+   IDEA: a test bench for a specimen label: the label sits on white card stock, as in a catalogue, and is put through cases.
+   PICTURE: the Annex III sunburst, drawn live from the Annex II formula, beside its inputs; a second bench moves measured quality while the label stays still.
+   COLOUR and TYPE: white, ink #14110f, ultramarine #1d2bd8, cool grey; the draft's four category colours only inside the label. System serif + system sans.
+   LAYOUT: one reading column, wide figures breaking out; label left (sticky), controls right; register as a full-width table. */
 
+:root{
+ color-scheme:light;
+ --bg:#edf3f8;--surface:#fff;--surface-2:#f5f8fb;--surface-3:#dfe9f3;
+ --text:#17324a;--muted:#5b7187;--line:#c7d5e3;
+ --brand:#4f7eb1;--brand-deep:#3e6897;--brand-soft:#7399c0;
+ --accent:#dce8b2;--accent-strong:#c9dc93;--accent-ink:#4d6220;
+ --green:#4d7427;--amber:#946200;--shadow:0 12px 30px rgba(42,78,114,.10);
+ --radius:20px;--max:1180px;
+ --ink:var(--text);--mute:var(--muted);--soft:var(--surface-2);--ac:var(--brand-deep);
+ --card:#fff;--cink:#14110f;--serif:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+:root[data-theme="dark"]{
+ color-scheme:dark;
+ --bg:#0f2032;--surface:#142d45;--surface-2:#193852;--surface-3:#244b6b;
+ --text:#edf4fa;--muted:#c3d0dc;--line:#315979;
+ --brand:#75a1ce;--brand-deep:#9bbfe0;--brand-soft:#84aacf;
+ --accent:#dce8b2;--accent-strong:#e6efc4;--accent-ink:#233211;
+ --green:#cfe39a;--amber:#f0cd86;--shadow:none
+}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:22ch}h2{font-size:clamp(26px,3vw,34px)}h3{font-size:20px}
+p{max-width:70ch;margin:0 0 1em}a{color:var(--ac)}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.sub{font:italic 400 clamp(18px,2vw,21px)/1.35 var(--serif);color:var(--mute);margin:-.1em 0 .9em;max-width:60ch}
+.lede{font-size:17px;max-width:68ch}
+.small{font-size:13px;color:var(--mute)}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg);z-index:5}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:6px;font-size:14px}
+nav.scroll a:hover{background:var(--soft)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px;margin:28px 0 0}
+.kpi b{display:block;font:600 clamp(30px,3.6vw,40px)/1 var(--serif);color:var(--ac);margin-bottom:6px}
+.kpi span{font-size:14px;color:var(--mute)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;margin-top:8px}
+.spec{background:var(--card);color:var(--cink);border:1px solid #d7d9de;border-radius:10px;padding:18px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 8px 24px -14px rgba(20,17,15,.35)}
+.spec h4{margin:0;font:600 13px system-ui,sans-serif;color:#4b4f5a}
+.spec .nm{font:600 18px/1.2 var(--serif);margin:2px 0 6px}
+.recon{font-size:11.5px;color:#5b5f6b;margin:6px 0 0}
+.stars{font-size:22px;letter-spacing:2px;color:#8a5d00}.stars i{font-style:normal;color:#c4c8cf}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.badge{border:1px solid #c9ccd3;border-radius:6px;padding:5px 10px;font-size:13px;background:#f6f7f9;color:#14110f}
+.badge b{font-weight:700}
+.foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px;border-top:1px solid #e3e5ea;margin-top:12px;padding-top:10px;font-size:12px;color:#4b4f5a}
+.foot b{color:#14110f;font-weight:600}
+.emb{border:1px dashed #8d93a0;padding:1px 6px;border-radius:4px}
+.cap{font-size:14px;color:var(--mute);margin-top:10px}
+.bench{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(min-width:901px){.bench>.stick{position:sticky;top:76px}}
+@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button,select{font:inherit;color:inherit}
+.chip{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:light-dark(#fff,#0d0e18)}
+.chip:focus-visible,.seg button:focus-visible,.btn:focus-visible,.mode button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.story{background:var(--soft);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.story p{margin:0 0 .5em}.story p:last-child{margin:0}
+details{border:1px solid var(--line);border-radius:10px;margin-bottom:14px;background:var(--bg)}
+summary{cursor:pointer;padding:12px 16px;font-weight:600;min-height:44px}
+details>.in{padding:0 16px 16px}
+.galgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
+.galgrid .spec{padding:12px;cursor:pointer;text-align:left;width:100%}
+.galgrid .spec:focus-visible{outline:3px solid var(--ac)}
+.mode{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:max-content;max-width:100%;margin-bottom:12px}
+.mode button{min-height:44px;padding:8px 14px;border:0;background:var(--bg);cursor:pointer;font-size:14px}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl h3{font-size:17px;margin:18px 0 6px;display:flex;align-items:center;gap:8px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+.row{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:8px 0;border-top:1px solid var(--line)}
+.row .lab{font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.row .lab span:last-child{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pp{color:var(--mute);font-size:12px;margin-left:4px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{min-height:44px;flex:1 1 0;min-width:72px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:12.5px;line-height:1.2;cursor:pointer;text-align:center}
+.seg button[aria-pressed=true]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--bg));font-weight:600}
+.total{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.total b{font:600 clamp(40px,5vw,56px)/1 var(--serif)}
+.bars{margin:12px 0}.bar{display:grid;grid-template-columns:10.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar .t{height:12px;background:var(--soft);border-radius:3px;overflow:hidden}.bar .t i{display:block;height:100%;border-radius:0 3px 3px 0}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.btn{min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font-size:13px}
+pre{background:var(--soft);padding:14px;border-radius:8px;font-size:12.5px;line-height:1.45;max-height:340px;white-space:pre-wrap}
+pre:focus-visible{outline:2px solid var(--ac)}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;margin-top:28px}
+.out h3{display:flex;justify-content:space-between;align-items:center;gap:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+th.n,td.n{text-align:right}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line);white-space:nowrap;margin:1px 0}
+.tag.rev{border-color:var(--ac);color:var(--ac)}
+.sev{font-weight:700;font-size:12px;white-space:nowrap}
+.sevH{color:light-dark(#b3261e,#ff8a80)}.sevM{color:light-dark(#8a5d00,#f2c46d)}.sevL{color:var(--mute)}
+.st{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tip{position:absolute;pointer-events:none;background:#14110f;color:#fff;font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;max-width:280px;z-index:3;opacity:0;transition:opacity .12s}
+.split{display:flex;height:44px;border-radius:6px;overflow:hidden;gap:2px;margin:8px 0 4px}
+.split div{display:flex;align-items:center;padding:0 10px;font-size:13px;white-space:nowrap;overflow:hidden}
+.formula{font:500 clamp(16px,2vw,20px)/1.5 var(--serif);padding:16px 18px;border-left:3px solid var(--ac);background:var(--bg);margin:12px 0 18px;max-width:64ch}
+.formula .small{font-family:system-ui,sans-serif}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:28px}
+.call{border:1px solid var(--ac);border-radius:10px;padding:18px 20px;margin-top:28px}
+.call h3{color:var(--ac)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+.tile{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--bg)}
+.tile b{display:block;font:600 26px/1.15 var(--serif);margin:4px 0}
+.tile b.sm{font-size:18px}
+.gate{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.ok{color:light-dark(#0f6b3a,#6fd39c)}.no{color:light-dark(#b3261e,#ff8a80)}.qq{color:var(--mute)}
+.verdict{font:600 18px/1.35 var(--serif);margin:12px 0}
+select{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px}
+.mq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start;background:var(--soft);border-radius:12px;padding:20px}
+@media(max-width:800px){.mq{grid-template-columns:minmax(0,1fr)}}
+.sl{margin:14px 0}.sl label{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.sl input{width:100%;min-height:44px;accent-color:var(--ac)}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.cmp .tile{min-height:100%}
+.cmp h4{margin:0 0 6px;font:600 14px system-ui,sans-serif}
+.meter{height:10px;background:light-dark(#e3e5ea,#2a2d3d);border-radius:3px;overflow:hidden;margin:4px 0 10px}.meter i{display:block;height:100%;background:var(--ac);transition:width .2s}
+.meter.d i{background:#F08F20}
+.src li{margin-bottom:6px}
+.a78top{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:24px;align-items:center}.a78k{flex-direction:column;align-items:flex-start}
+@media(max-width:800px){.a78top{grid-template-columns:minmax(0,1fr)}}
+footer{border-top:1px solid var(--line)}
+ol.ch li{margin-bottom:4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}.bar{grid-template-columns:7.5em minmax(0,1fr) 3em}.cmp{grid-template-columns:minmax(0,1fr)}}
+@media print{nav,.chips,.mode,#ctls,.btn,[data-show],.tip,input,select{display:none!important}details{border:0}details>.in{display:block}body{background:#fff;color:#000}.band{padding:16px 0}.spec,.call,table,tr,.tile{break-inside:avoid}.bench,.mq{grid-template-columns:1fr}.bench>.stick{position:static}pre{max-height:none}a{color:#000}}
+
+/* Agile Health Informatics site integration. Draft category colours stay within the
+   reconstructed label so readers can compare the original specimen faithfully. */
+.site-header{position:sticky;top:0;z-index:1000;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-wrap{max-width:1180px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:22px}
+.brand-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text);min-width:275px}
+.brand-link img{width:54px;height:54px;border-radius:12px;box-shadow:0 5px 14px rgba(30,54,82,.15);object-fit:cover}
+.brand-name{line-height:1.08}.brand-name strong{display:block;color:var(--brand-deep);font-size:1rem;letter-spacing:-.015em}
+.brand-name span{display:block;margin-top:4px;color:var(--muted);font-size:.72rem;letter-spacing:.17em;text-transform:lowercase}
+.site-nav{display:flex;align-items:center;gap:4px;margin-left:auto}.site-nav a{padding:9px 10px;border-radius:9px;text-decoration:none;color:var(--muted);font-size:.9rem;font-weight:650}
+.site-nav a:hover,.site-nav a.active{background:var(--surface-3);color:var(--brand-deep)}
+.nav-actions{display:flex;gap:8px;margin-left:6px}.icon-btn,.menu-btn{border:1px solid var(--line);background:var(--surface);color:var(--text);width:40px;height:40px;border-radius:10px;cursor:pointer;display:grid;place-items:center}.menu-btn{display:none}
+.ahi-breadcrumbs{max-width:1180px;margin:0 auto;padding:13px 24px;font-size:13px;color:var(--muted)}
+.ahi-breadcrumbs a{color:var(--brand-deep)}
+.ahi-hero{background:linear-gradient(130deg,#1c4264,#3e6897);color:#fff;padding:clamp(34px,5vw,62px) 24px}
+.ahi-hero .wrap{max-width:1180px}.ahi-hero h1{color:#fff;max-width:32ch;margin:9px 0 16px;line-height:1.12}
+.ahi-hero .small,.ahi-hero .sub,.ahi-hero .lede{color:#edf4fa;max-width:78ch}
+.ahi-hero .sub{font-size:clamp(18px,2vw,22px);font-style:normal;font-weight:550}
+.ahi-kicker{display:inline-block;color:#dce8b2;font-size:.78rem;letter-spacing:.11em;text-transform:uppercase;font-weight:750}
+.ahi-overview{padding-top:28px;padding-bottom:34px}.ahi-overview .pair{gap:20px}
+.ahi-overview .kpis{background:var(--surface);padding:20px 24px;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);gap:18px}
+.ahi-overview .kpi b{font-family:inherit;font-size:clamp(27px,3.3vw,38px);color:var(--brand-deep)}
+.ahi-overview .kpi span{color:var(--muted)}
+.band{padding:clamp(32px,5vw,58px) max(24px,5vw)}.wrap{max-width:1180px}
+h1,h2,h3{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.2}
+h2{font-size:clamp(25px,3vw,32px)}h3{font-size:clamp(18px,2vw,21px)}
+.story,.tile,.call,details{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.story,.tile{box-shadow:var(--shadow)}.spec{border-radius:14px;box-shadow:var(--shadow)}
+.mq{background:var(--surface-2);border:1px solid var(--line);border-radius:18px}
+.chip,.btn,select,.seg button{border-radius:9px}.chip[aria-pressed=true]{color:#fff}
+a{color:var(--brand-deep)}
+nav.scroll{background:var(--surface);border-block:1px solid var(--line);scrollbar-width:thin}
+nav.scroll a{color:var(--text)}nav.scroll a:hover{background:var(--surface-3)}
+.skip-link{position:absolute;left:-9999px;top:0;z-index:2000;background:var(--surface);color:var(--text);padding:10px}
+.skip-link:focus{left:12px}
+.ahi-site-footer{background:#102b43;color:#dbe8f2;border-top:0}
+.ahi-site-footer .footer-inner{max-width:1180px;margin:0 auto;padding:32px 24px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.ahi-site-footer .footer-brand{display:flex;align-items:center;gap:14px}.ahi-site-footer .footer-brand img{width:62px;height:62px;border-radius:13px}
+.ahi-site-footer .footer-brand strong{display:block;color:#fff}.ahi-site-footer .footer-brand span{display:block;font-size:.83rem;color:#b9cbda;margin-top:3px}
+.ahi-site-footer .footer-meta{text-align:right;font-size:.82rem;color:#b9cbda}.ahi-site-footer a{color:#fff}
+.ahi-site-footer .ahi-privacy-links{max-width:1180px;padding:0 24px 22px;margin:0 auto;display:flex;gap:18px;font-size:.86rem}
+html{scroll-padding-top:146px}
+@media(min-width:900px){nav.scroll{position:sticky;top:75px;z-index:100}}
+@media(min-width:901px){.bench>.stick{top:146px}}
+@media(max-width:980px){
+ .nav-wrap{flex-wrap:wrap;gap:10px}.brand-link{min-width:0;margin-right:auto}
+ .menu-btn{display:grid}.site-nav{display:none;order:3;flex-basis:100%;margin-left:0;flex-direction:column;align-items:stretch;background:var(--surface);padding:8px 0}
+ .site-nav.open{display:flex}.site-nav a{width:100%;padding:11px 12px}
+}
+@media(max-width:680px){
+ .nav-wrap{padding:10px 16px}.brand-link img{width:45px;height:45px}
+ .brand-name strong{font-size:.88rem}.brand-name span{font-size:.62rem}
+ .nav-actions{margin-left:auto}.ahi-hero{padding:32px 20px}
+ .band{padding:28px 18px}nav.scroll{position:static}.ahi-breadcrumbs{padding:11px 18px}
+ .ahi-overview .kpis{padding:18px}
+ .ahi-site-footer .footer-inner{grid-template-columns:1fr;padding:24px 18px}
+ .ahi-site-footer .footer-meta{text-align:left}.ahi-site-footer .ahi-privacy-links{padding:0 18px 22px}
+ html{scroll-padding-top:90px}
+}
+@media print{
+ .site-header,.ahi-breadcrumbs,.ahi-site-footer{display:none!important}
+ .ahi-hero{background:#fff!important;color:#000!important;padding:18px 0}
+ .ahi-hero h1,.ahi-hero .small,.ahi-hero .sub,.ahi-hero .lede{color:#000}
+ .ahi-overview .kpis{box-shadow:none}
+ nav.scroll{display:none!important}
+}
+</style>
+<link rel="stylesheet" href="/assets/css/analytics-consent.css">
+<script src="/assets/js/analytics.js" defer></script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<a class="skip-link" href="#bench">Skip to workbench</a>
+<header class="site-header"><div class="nav-wrap">
+<a aria-label="Agile Health Informatics Ltd home" class="brand-link" href="/"><img alt="Agile Health Informatics Ltd logo" height="100" src="data:image/webp;base64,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" width="100"/><span class="brand-name"><strong>Agile Health Informatics Ltd</strong><span>creative ideas &amp; solutions</span></span></a>
+<nav aria-label="Primary navigation" class="site-nav" id="siteNav"><a href="/">Home</a><a href="/services.html">Services</a><a aria-current="page" class="active" href="/resources.html">Resources</a><a href="/resources/professional-development/health-care-computing/index.html">Professional Development</a><a href="/about.html">About</a><a href="/#contact">Connect</a></nav>
+<div class="nav-actions"><button aria-label="Switch colour theme" aria-pressed="false" class="icon-btn" id="themeToggle" type="button">◐</button><button aria-controls="siteNav" aria-expanded="false" aria-label="Open navigation" class="menu-btn" id="menuToggle" type="button">☰</button></div>
+</div></header>
+<nav class="ahi-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/resources.html">Resources</a> / EHDS Data Quality and Utility Label</nav>
+
+<header class="ahi-hero"><div class="wrap"><div class="ahi-kicker">Interactive explainer · European Health Data Space</div>
+<p class="small">Draft Commission Implementing Regulation on the data quality and utility label, Article 78(6) of Regulation (EU) 2025/327 (EHDS) · Ref. Ares(2026)11261333, 2 December 2026 · Demonstrator version 3</p>
+<h1>The EHDS Data Quality and Utility Label: what does it actually measure?</h1>
+<p class="sub">An interactive reconstruction and critical assessment of the December 2026 draft implementing regulation.</p>
+<p class="lede">The label is rebuilt from Annex I (metrics), Annex II (scoring and levels) and Annex III (sunburst, stars and colours), then six synthetic datasets are run through it. Below are two of them: one whose own quality reports describe poor data, and one with strong data but partial reporting. All six are in the gallery in the workbench.</p>
+</div></header>
+<main id="content">
+<section class="band ahi-overview" aria-label="Worked example comparison"><div class="wrap">
+<div class="pair" id="hero"></div>
+<div class="kpis">
+<div class="kpi"><b>78%</b><span>of the total comes from documentation and quality-assessment characteristics, not directly measured quality outcomes</span></div>
+<div class="kpi"><b>0 points</b><span>change in the label when measured accuracy or completeness moves from 0% to 100%, if the reporting stays the same</span></div>
+<div class="kpi"><b>At least 7</b><span>elements named in Article 78(3) have no dedicated metric; for 3, no provision was found in the dataset-description rules either</span></div>
+<div class="kpi"><b>1.07 : 1</b><span>contrast between adjacent coverage shades, so the score must be read from the printed numbers</span></div>
+</div>
+</div></section>
+
+<nav class="scroll" aria-label="Sections"><a href="#bench">Label workbench</a><a href="#scoring">How the score works</a><a href="#profile">Measured quality and an alternative</a><a href="#article78">Article 78(3) traceability</a><a href="#register">Findings register</a><a href="#notes">Sources, tests, changes</a></nav>
+
+<section class="band" id="bench"><div class="wrap">
+<h2>Label workbench: six worked examples</h2>
+<p>Choose an example to load its answers, then change any answer. The label recalculates using Annex II Sections A and B and the Annex III tables. Percentages are shown rounded to whole numbers, as Annex III requires. Stars use the unrounded score.</p>
+<details id="gal"><summary>All six labels side by side</summary><div class="in"><p class="small">Select a label to load it into the workbench.</p><div class="galgrid" id="galgrid"></div></div></details>
+<div class="chips" id="exchips" role="group" aria-label="Worked examples"></div>
+<div class="story" id="story" aria-live="polite"></div>
+<details id="evd"><summary>Evidence behind each answer in this example</summary><div class="in"><p class="small">Assumed evidence for every selected option, with unresolved conditions. Where no specific evidence is stated, the option itself is the assumption.</p><table class="stack"><thead><tr><th>Metric</th><th>Option selected</th><th>Assumed evidence</th><th>Unresolved or assumed</th></tr></thead><tbody id="evtab"></tbody></table></div></details>
+<div class="bench">
+<div class="stick">
+<div class="mode" role="group" aria-label="Label rendering"><button id="m0" aria-pressed="true">As drafted (Annex III)</button><button id="m1" aria-pressed="false">Proposed alternative</button></div>
+<div class="spec" id="spec"></div>
+<p class="cap" id="modecap"></p>
+</div>
+<div class="ctl">
+<div class="total"><b id="tot">0%</b><span class="stars" id="tstars"></span></div>
+<p class="small" id="tline"></p>
+<div class="bars" id="cbars"></div>
+<p class="small">Options marked <span class="pp">≈</span> are paraphrased and should be checked against Annex I; options marked <span class="pp">○</span> are not reproduced. The others follow the draft as quoted in review.</p>
+<div id="ctls"></div>
+</div>
+</div>
+<div class="out">
+<div><h3>Text alternative <button class="btn" data-copy="alt">Copy</button></h3><p class="small">Annex III defines no text alternative. This one is generated from the same values as the image.</p><pre id="alt" tabindex="0" aria-label="Text alternative"></pre></div>
+<div><h3>Structured result <button class="btn" data-copy="dqv">Copy</button></h3><p class="small">An illustrative sketch, not a proposed production information model. An assessment activity carries the date, methodology, assessor and assurance, so a dataset can hold several assessments over time. The label is a DQV quality certificate, the range HealthDCAT-AP uses for its quality annotation property.</p><pre id="dqv" tabindex="0" aria-label="Structured result, JSON-LD"></pre></div>
+</div>
+</div></section>
+
+<section class="band" id="scoring" style="background:var(--soft)"><div class="wrap">
+<h2>How the score works, and where the weight sits</h2>
+<p>Annex II Section A converts each answer to a fraction of its scale, weights it within its dimension, then weights the dimension in the total. Section B calculates the two supplementary categories as levels. These levels are shown on the label but are not in the total.</p>
+<div class="formula">Total = Σ<sub>i</sub> (W<sub>i</sub>/100) · Σ<sub>j</sub> ( O<sub>ij</sub> / (K<sub>ij</sub> − 1) ) · (W<sub>ij</sub>/100)<br><span class="small">W<sub>i</sub> dimension weight · O<sub>ij</sub> option chosen (from 0) · K<sub>ij</sub> number of options · W<sub>ij</sub> metric weight within the dimension</span><br><br>Level = mean of the constituent dimension levels, rounded to the nearest integer, 0.5 rounded up<br><span class="small">Data quality management maturity: metrics 13–15 · Information on data modification: metrics 16–17 (Annex II Section B)</span></div>
+<h3>Weight by category</h3>
+<div class="split" id="split1"></div>
+<h3 style="margin-top:18px">Weight by what is being assessed</h3>
+<div class="split" id="split2"></div>
+<p class="small">Metrics 4 to 9 assess the existence and extent of quality reporting. Documentation metrics also reward standardisation and comprehensiveness, so "documentation" here means more than existence. Access and provision is an operational service characteristic, not a property of the records.</p>
+<div style="margin-top:24px"><h3>Dimension weights</h3><table class="stack"><thead><tr><th>Dimension</th><th>Category</th><th class="n">Weight</th><th class="n">Options per metric</th></tr></thead><tbody id="wtab"></tbody></table></div>
+<div class="two" style="margin-top:28px">
+<div><h3>Star thresholds (Annex III Table 1)</h3><table><thead><tr><th>Total score</th><th>Stars</th></tr></thead><tbody id="startab"></tbody></table><p class="small">A total of 0% still shows one star, by design (G37).</p></div>
+<div><h3>Colour bands (Annex III Table 2)</h3><table class="stack"><thead><tr><th>Category</th><th>Bands, low to high</th><th class="n">Adjacent contrast</th></tr></thead><tbody id="bandtab"></tbody></table><p class="small">The interval notation ("0 % ≤ 25 %", "25 % ≤ 50 %") is malformed. One reading puts 25% in two bands (G36); this demonstrator assigns a boundary value to the lower band.</p></div>
+</div>
+<h3 style="margin-top:28px">Interpretive decisions in this reconstruction</h3>
+<table class="stack"><thead><tr><th>Decision</th><th>Basis</th></tr></thead><tbody>
+<tr><td>Segment angles are proportional to dimension and category weights</td><td>Suggested by the specimen figure; Annex III does not state it (G39)</td></tr>
+<tr><td>Category percentage is the weighted mean of its dimensions</td><td>Not stated; the only calculation consistent with Annex II Section A</td></tr>
+<tr><td>A score on a band boundary takes the lower band</td><td>Table 2 notation is malformed (G36)</td></tr>
+<tr><td>Stars use the unrounded total; displayed percentages are rounded half up</td><td>Annex III rounding of displayed values</td></tr>
+<tr><td>The label layout is an independent reconstruction</td><td>Not an exact reproduction of the Annex III visual specification; the EU emblem is shown as a placeholder</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" id="profile"><div class="wrap">
+<h2>Measured quality, and an alternative to one total</h2>
+<p>Everything in this section is a proposal by the demonstrator, not part of the draft. It uses the current workbench example.</p>
+<h3>1. Change the data, watch the label</h3>
+<p>Set the measured accuracy and completeness of the dataset, then the reporting evidence. Under the draft, only the reporting moves the score.</p>
+<div class="mq">
+<div>
+<div class="sl"><label for="macc"><span>Measured accuracy</span><span id="maccv"></span></label><input type="range" id="macc" min="0" max="100" step="1"></div>
+<div class="sl"><label for="mcom"><span>Measured completeness</span><span id="mcomv"></span></label><input type="range" id="mcom" min="0" max="100" step="1"></div>
+<p style="font-weight:600;font-size:14px;margin:14px 0 6px">Quality assessment evidence (metrics 4 and 9)</p>
+<div class="seg" role="group" aria-label="Quality assessment evidence" id="evpre"></div>
+</div>
+<div>
+<div class="cmp">
+<div class="tile"><h4>Draft label</h4><span class="small">Accuracy dimension</span><div class="meter d"><i id="dacc"></i></div><span class="small">Completeness dimension</span><div class="meter d"><i id="dcom"></i></div><span class="small">Label total</span><b id="dtot"></b></div>
+<div class="tile"><h4>What a reader learns of the data</h4><span class="small">Accuracy</span><div class="meter"><i id="racc"></i></div><span class="small" id="raccv"></span><br><span class="small">Completeness</span><div class="meter"><i id="rcom"></i></div><span class="small" id="rcomv"></span></div>
+</div>
+<p class="small" id="mqnote" aria-live="polite" style="margin-top:10px"></p>
+</div>
+</div>
+<h3 style="margin-top:32px">2. Four components instead of one total</h3>
+<p>Transparency, measured quality, management and assurance, and fitness for a stated purpose answer different questions, so each is reported separately.</p>
+<div class="tiles" id="tiles"></div>
+<h3 style="margin-top:24px">3. Fitness for a stated purpose</h3>
+<p>Evidence conditions use the draft's answers. Outcome conditions use measured values, and can only be checked where the values are reported. A strong dimension cannot make up for a failed one (G44, G45).</p>
+<label for="purp"><b>Intended secondary use</b></label><br>
+<select id="purp"></select>
+<div class="verdict" id="verdict" aria-live="polite"></div>
+<div id="gates"></div>
+<p class="small">Purposes and thresholds are illustrative. In practice the EHDS Board guidelines (recital 10) or a data user would set them.</p>
+<div class="call"><h3>Semantic interoperability is only indirectly assessed (G13)</h3><p>Coherence, validity (conformity) and the data dictionary touch on meaning, and the dataset description must state the coding systems used. But no metric tests whether meaning is specified well enough, and preserved, for reliable reuse across organisations, countries and systems. Mapping to a common data model sits in the data modification category, outside the total.</p><p style="margin:0">The label could credit computable semantic definitions, terminology bindings and controlled value sets. It could also credit versioned conceptual models, transformation provenance and evidence that meaning survives transformation.</p></div>
+</div></section>
+
+<section class="band" id="article78" style="background:var(--soft)"><div class="wrap">
+<h2>Article 78(3) traceability: label, dataset description, or nowhere</h2>
+<p>For each element named in Article 78(3), the matrix asks four questions. Is it assessed by the label (Annex I)? Is it a required element of the dataset description under Implementing Regulation (EU) 2026/2098? Is it only optionally supported by HealthDCAT-AP? Or was no provision identified? The grouping of elements is this demonstrator's own, and Article 78(3) applies its list "where applicable".</p>
+<div class="a78top"><div class="spec"><div class="fig" id="a78fig" style="min-height:400px"></div></div><div class="badges a78k" id="a78key"></div></div>
+<div class="scroll" style="margin-top:24px" tabindex="0" role="region" aria-label="Article 78(3) traceability matrix"><table class="stack"><thead><tr><th>Point</th><th>Element</th><th>Label (Annex I)</th><th>Required description (2026/2098 Annex Part B)</th><th>Optional (HealthDCAT-AP)</th></tr></thead><tbody id="a78tab"></tbody></table>
+<p class="small" style="margin-top:12px">Element numbers refer to the 27 metadata elements in Part B of the Annex to Implementing Regulation (EU) 2026/2098, applicable from 26 March 2029. HealthDCAT-AP status was checked against release 7 documentation and its examples. The live "latest" release page could not be read directly, so optional-property status has medium confidence.</p></div>
+</div></section>
+
+<section class="band" id="register"><div class="wrap">
+<h2>Findings register</h2>
+<p>Each entry has a severity (effect on the label's reliability or use), a confidence (how firmly the text supports it) and a status. The statuses are: <b>confirmed defect</b>, <b>drafting ambiguity</b>, <b>legal interpretation</b>, <b>governance gap</b>, <b>design weakness</b>, <b>analytical finding</b> and <b>proposed improvement</b>. The list is sorted by severity. Entries tagged "revised" changed after review; G42 to G51 were added on review. A <b>Show</b> button loads the example that demonstrates the entry.</p>
+<div class="chips" id="gchips" role="group" aria-label="Filter by status"></div>
+<div class="chips" id="schips" role="group" aria-label="Filter by severity"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Severity · confidence</th><th>Status</th><th>Provision</th><th>Finding</th><th>Proposed change</th><th></th></tr></thead><tbody id="gtab"></tbody></table></div>
+</div></section>
+
+<section class="band" id="notes" style="background:var(--soft)"><div class="wrap">
+<h2>Sources, tests and changes</h2>
+<div class="two">
+<div>
+<h3>Source register</h3>
+<ul class="src">
+<li>Draft Commission Implementing Regulation on the data quality and utility label, Ref. Ares(2026)11261333, 2 December 2026, with Annexes I–III. Consultation page: <a href="https://ec.europa.eu/info/law/better-regulation/have-your-say/initiatives/18853-European-Health-Data-Space-Data-Quality-and-Utility-Label_en">Have Your Say, initiative 18853</a>. On 3 December 2026 the portal record listed no downloadable attachments.</li>
+<li>Regulation (EU) 2025/327 (EHDS), Articles 2(5), 60(2), 77 and 78: <a href="https://eur-lex.europa.eu/eli/reg/2025/327/oj">EUR-Lex</a>.</li>
+<li>Commission Implementing Regulation (EU) 2026/2098 on minimum metadata elements for dataset descriptions: <a href="https://eur-lex.europa.eu/eli/reg_impl/2026/2098/oj">EUR-Lex</a>.</li>
+<li>HealthDCAT-AP, the latest release referenced by Implementing Regulation (EU) 2026/2098: <a href="https://data.health.europa.eu/healthdcat-ap/releases/latest/">data.health.europa.eu</a>.</li>
+<li>TEHDAS2 D5.1, Guideline for data holders on data description (on the quality annotation property): <a href="https://tehdas.eu/wp-content/uploads/2025/10/d5.1-guideline-for-data-holders-on-data-description.pdf">tehdas.eu</a>.</li>
+<li>Regulation (EU) 2024/1689 (AI Act), Article 10: <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EUR-Lex</a>.</li>
+<li>W3C Data Quality Vocabulary: <a href="https://www.w3.org/TR/vocab-dqv/">w3.org/TR/vocab-dqv</a> · PROV-O: <a href="https://www.w3.org/TR/prov-o/">w3.org/TR/prov-o</a> · WCAG 2.1: <a href="https://www.w3.org/TR/WCAG21/">w3.org/TR/WCAG21</a>.</li>
+</ul>
+<h3 style="margin-top:20px">Basis</h3>
+<p>The model reproduces the draft's dimension weights, metric weights, option counts, both Annex II calculations, the star thresholds and the band colours. Corrections made from review of the draft cover metric 1.1, metric 2 (top option), metric 4, metric 10 (option 2) and the metric 11 bands (Annex I, printed page 10). They also cover the supplementary level calculation (Annex II Section B, printed pages 18–19), the supplementary dimension names and the metric 14 levels. Options marked ≈ are paraphrased; those marked ○ are not reproduced.</p>
+<p>The examples are synthetic. Each has an evidence table stating the assumption behind every answer, and the measured-quality values are invented for illustration. Contrast ratios use the WCAG 2.1 relative-luminance formula on the Annex III hex values. They show low contrast between shades but do not by themselves establish WCAG non-conformance where the same information is printed as text.</p>
+<p class="small">Independent demonstrator, not a Commission publication. The scoring, examples and diagrams use no external libraries and work offline. Site-wide navigation and consent controls require the existing website assets.</p>
+</div>
+<div>
+<h3>Self-tests, run in your browser on load</h3>
+<table class="stack"><thead><tr><th>Test</th><th class="n">Expected</th><th class="n">Result</th><th>Status</th></tr></thead><tbody id="tests"></tbody></table>
+<p class="small" id="testsum"></p>
+<h3 style="margin-top:20px">Automated accessibility check (source edition)</h3>
+<p class="small">axe-core 4.10.2 (WCAG 2.0, 2.1 and 2.2 A and AA rules), run headless at 1280 px and 390 px wide in light and dark modes, 3 December 2026: no violations. This check predates integration with the Agile Health Informatics header and navigation. Automated rules find only some barriers; the adapted page has not received an equivalent audit, and compatibility beyond Chromium has not been tested.</p>
+</div>
+</div>
+<h3 style="margin-top:24px">Changes in version 3, after second review</h3>
+<ol class="ch">
+<li>Metric 14 levels added from the draft. Metrics 13, 15, 16 and 17 level descriptions are marked as not reproduced.</li>
+<li>Every example now has an evidence table. The registry now claims evidence of representativeness (option 2), not the entire target population, so it scores 63%. In the baseline example, unknown coverage entered as 0 is flagged as an imposed assumption.</li>
+<li>A gallery of all six labels was added. Identifiers are now synthetic URNs, the assessment date is marked as simulated, and the label is described as an independent reconstruction.</li>
+<li>Traceability is checked against Implementing Regulation (EU) 2026/2098 and HealthDCAT-AP. Formats, time period and a uniqueness proxy are required in the dataset description. Timeliness is optional. For bias examination, average time in the dataset, and collection-to-inclusion delay, no provision was found.</li>
+<li>The structured result has an explicit assessment activity, and the label is a quality certificate.</li>
+<li>Register: severity and confidence added, sorted by severity. A design-weakness status was added. G05–G11, G13, G30, G36, G37, G38, G43 and G48 were revised.</li>
+<li>The measured-quality workbench is new. The alternative is restructured into four components, and purpose checks now test measured outcomes as well as evidence.</li>
+<li>A source register was added, and self-tests extended.</li>
+</ol>
+<details><summary>Changes in version 2, after first review</summary><div class="in"><ol class="ch">
+<li>Metric 1.1 baseline, metric 11 bands, metric 4 options, and the top options of metrics 2 and 10 corrected. Supplementary levels calculated under Annex II Section B.</li>
+<li>Label completed with identifier, date and version; percentages rounded; dimension names shown.</li>
+<li>Register statuses added; G41–G51 added; structured result corrected; "7 of 14" count replaced; profiles and purpose checks, self-tests, accessibility check and print styles added; external fonts removed; title made neutral.</li>
+</ol></div></details>
+</div></section>
+</main>
+<footer class="ahi-site-footer"><div class="footer-inner"><div class="footer-brand"><img alt="Agile Health Informatics Ltd logo" height="100" src="data:image/webp;base64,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" width="100"/><div><strong>Agile Health Informatics Ltd</strong><span>Creative ideas &amp; solutions for health data and digital transformation.</span></div></div><div class="footer-meta">Principal consultant: Dr Tito Castillo PhD FBCS CITP<br/><a href="https://www.linkedin.com/in/titocastillo-fbcs/" rel="noopener noreferrer" target="_blank">Connect with Dr Tito Castillo on LinkedIn ↗</a></div></div>
+<div class="ahi-privacy-links"><a href="/privacy.html">Privacy notice</a><a data-ahi-privacy-settings="" href="/privacy.html#analytics-settings">Privacy settings</a></div>
+</footer>
+
+<div class="tip" id="tip" aria-hidden="true"></div>
+
+<script>
+{
+const CAT={doc:{n:'Data documentation',s:'Documentation',k:'Docs',c:'#3F3F3E',tx:'#fff',b:['#DEDEDE','#BDBDBD','#9B9C9B','#7A7B7A'],cr:'1.40–1.54'},
+tech:{n:'Technical quality',s:'Technical quality',k:'Technical',c:'#F08F20',tx:'#14110f',b:['#FDEBDB','#FAD7AF','#F8C383','#F5AF59'],cr:'1.17–1.18'},
+cov:{n:'Population coverage',s:'Coverage',k:'Coverage',c:'#FDCD02',tx:'#14110f',b:['#FFF7DD','#FFEEAC','#FEE683','#FEDD59'],cr:'1.07–1.08'},
+acc:{n:'Information on access and provision',s:'Access',k:'Access',c:'#004190',tx:'#fff',b:['#D1DDEC','#A4BCD9','#769BC5','#4879B2'],cr:'1.42–1.56'}};
+const DIM=[['md','Metadata',8,'doc'],['cp','Compliance',8,'doc'],['src','Data source',8,'doc'],['acu','Accuracy',10,'tech'],['pre','Precision',6,'tech'],['coh','Coherence',10,'tech'],['con','Consistency',10,'tech'],['val','Validity',8,'tech'],['com','Completeness',10,'tech'],['rep','Representativeness',7,'cov'],['cov','Coverage',6,'cov'],['axs','Accessibility',9,'acc']];
+const R=['No report','Some variables','All variables'];
+/* [no, dim, name, metric weight, options, 0 quoted in review | 1 paraphrased] */
+const MET=[['1.1','md','Standardised metadata (HealthDCAT-AP)',40,['Mandatory','Mandatory + recommended','Mandatory + recommended + optional'],0],
+['1.2','md','Data dictionary',60,['None','Partial','All variables'],1],
+['2','cp','Compliance documentation',100,['None','Partial','Deviations or compliance documented'],1],
+['3.1','src','Data source documented',50,['No','Yes'],1],
+['3.2','src','Processes and operations',50,['None','Described','Provenance standard'],1],
+['4','acu','Accuracy',100,['No report','Report on efforts to ensure accuracy','Report with statistical information on accuracy'],0],
+['5','pre','Precision report',100,R,1],['6','coh','Coherence report',100,R,1],['7','con','Consistency report',100,R,1],['8','val','Validity (conformity) report',100,R,1],['9','com','Completeness report',100,R,1],
+['10','rep','Population representativeness',100,['Not described','Sampling described','Evidence demonstrating representativeness','Entire defined target population'],1],
+['11','cov','Coverage of target population',100,['Below 40%','40% to below 80%','80% to below 90%','90–100%'],0],
+['12','axs','Time to provide data after a data permit',100,['More than 3 months','1–3 months','Under 1 month'],1]];
+const LV=['Level 0','Level 1','Level 2','Level 3'];
+/* [no, cat, name, options, 0 quoted in review | 2 not reproduced] */
+const UNS=[['13','mat','Data collection',LV,2],['14','mat','Data management processes',['No documented data management plan','Plan covering collection and audit','Compliance with the plan demonstrated','Compliance externally verified'],0],['15','mat','Data management infrastructure',LV,2],['16','mod','Data improvement',LV,2],['17','mod','Data enrichment',LV,2]];
+const SUP={mat:'Data quality management maturity',mod:'Information on data modification'};
+const EX=[
+{k:'A',n:'Research cohort extract',o:[2,2,2,1,2,2,2,2,2,2,2,1,0,1],u:[2,2,1,1,0],m:[72,70],g:['G01','G02'],id:'cohort',
+ s:'Every quality report exists and covers all variables, and the accuracy report includes statistics. Those reports show accuracy of 72%, 30% missing values on key variables, a convenience sample, and coverage below 40% of the target population. Delivery takes one to three months.',
+ w:'The label shows 85% and five stars, about 22 points above the registry beside it. The scoring rewards the existence and extent of reporting, so results the reports describe as poor do not lower the score. This does not show the registry is more useful for every purpose, but it shows the total is not a reliable proxy for measured quality.',
+ e:{'1.1':['Catalogue record with mandatory, recommended and optional HealthDCAT-AP properties',''],'1.2':['Dictionary for all 85 variables',''],'4':['Source-document verification on a 5% sample; 72% of key values correct','Sampling error of the verification not stated (G46)'],'9':['Completeness report for all variables; 30% missing on key variables',''],'10':['Recruitment described as convenience sampling from three clinics','No evidence of representativeness'],'11':['About 12,000 participants against an estimated 40,000 adults with the condition','Denominator source not published (G20)'],'12':['Holder estimate from internal process','No observed delivery data (G21)'],'14':['Data management plan with documented compliance checks','Not externally verified']}},
+{k:'B',n:'National disease registry',o:[1,2,1,1,1,1,1,1,1,1,1,2,3,2],u:[2,1,2,1,2],m:[94,96],g:['G01'],id:'registry',
+ s:'A statutory registry with near-universal coverage, evidence of representativeness and delivery in under a month. Quality reports exist for some variables only; the accuracy report describes efforts but gives no statistics.',
+ w:'63% and four stars, about 22 points below the cohort extract, though its measured accuracy and completeness are far higher. Those measurements are not visible on the label because the reports are partial.',
+ e:{'1.1':['Mandatory and recommended properties',''],'4':['Report describes validation rules and coder training; no error statistics','Measured accuracy of 94% exists internally but is not reported'],'9':['Completeness assessed for 12 of 40 variables',''],'10':['Age, sex and region distribution compared with census; differences under 2 points','Near-universal is not complete, so option 3 (entire target population) is not claimed'],'11':['Case ascertainment estimated at 97% by linkage to death registrations',''],'12':['Median 3 weeks across a pilot of access requests',''],'14':['Plan in place; compliance demonstrated only for collection','']}},
+{k:'H1',n:'Hospital discharge dataset (broad population)',o:[2,1,2,1,2,1,2,2,1,2,2,2,2,1],u:[1,1,1,0,1],m:[91,88],g:['G20'],id:'discharge',
+ s:'Target population: all inpatient discharges in the State, public and private. Coverage is about 85% (the 80% to below 90% band) because private hospitals report partially.',
+ w:'79% and four stars. Compare the next example.',
+ e:{'4':['Report on the coding audit process; no error statistics',''],'10':['Case mix compared with national activity statistics',''],'11':['About 85% of all discharges in the State','Population definition stated as all discharges; not shown on the label'],'12':['Holder estimate','No observed delivery data (G21)']}},
+{k:'H2',n:'Hospital discharge dataset (narrow population)',o:[2,1,2,1,2,1,2,2,1,2,2,2,3,1],u:[1,1,1,0,1],m:[91,88],g:['G20'],id:'discharge',
+ s:'The same records, with the target population stated as public hospital discharges only. Coverage is about 95%. The holder determines the target population (Article 2(5)), within the purpose for which the data were collected; this definition may be defensible for some purposes.',
+ w:'81% and five stars, with no change to the records. The risk is inconsistent or unjustified population definitions. The label does not show which definition was used, and metric 11 has no means of verification.',
+ e:{'4':['Report on the coding audit process; no error statistics',''],'10':['Case mix compared with national activity statistics',''],'11':['About 95% of public hospital discharges','Narrower definition; the label does not show which was used (G20)'],'12':['Holder estimate','No observed delivery data (G21)']}},
+{k:'M',n:'Middle answers throughout',o:[1,1,1,1,1,1,1,1,1,1,1,1,2,1],u:[1,1,1,1,1],m:[85,80],g:['G36','G35'],id:'middle',
+ s:'Every three-option metric answered with its middle value, to test the colour bands. No real dataset is implied.',
+ w:'Each of those dimensions scores exactly 50%. If Table 2 is read as overlapping intervals, 50% belongs to two bands and the segment colour is undefined. The proposed alternative carries the value by fill length instead.',
+ e:{}},
+{k:'Z',n:'Nothing beyond the mandatory baseline',o:[0,0,0,0,0,0,0,0,0,0,0,0,0,0],u:[0,0,0,0,0],m:[60,60],g:['G37','G43'],id:'baseline',
+ s:'A dataset with mandatory metadata only (the zero baseline of metric 1.1), no further documentation or reports, coverage unknown, and no delivery estimate.',
+ w:'The total is 0%, yet Annex III Table 1 awards one star. Unknown coverage has to be entered as "below 40%" because the draft has no "unknown" option, so the label cannot tell unknown or unassessed apart from demonstrated poor quality.',
+ e:{'1.1':['Mandatory HealthDCAT-AP metadata only','This is the zero baseline of metric 1.1 (G41)'],'11':['Coverage unknown','Entered as 0 (below 40%) because the draft has no "unknown" option: an imposed assumption, not a draft rule (G43)'],'12':['No delivery estimate','Entered as 0 (more than 3 months): an imposed assumption']}}];
+const META={date:'2026-12-03',ver:'1',meth:'draft-2026-12-02'};
+const urn=e=>'urn:example:qul:dataset:'+(e?e.id:'custom');
+
+const st={o:EX[0].o.slice(),u:EX[0].u.slice(),m:EX[0].m.slice(),ex:'A',mode:0,purp:'stats',gf:'All',sf:'All'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rh=x=>Math.floor(x+0.5+1e-9);
+const pc=x=>rh(x)+'%';
+const cur=()=>EX.find(x=>x.k==st.ex);
+
+function calc(o){
+  const ds={};DIM.forEach(d=>ds[d[0]]=0);
+  MET.forEach((m,i)=>{ds[m[1]]+=o[i]/(m[4].length-1)*m[3]/100});
+  let tot=0;const cs={},cw={};
+  DIM.forEach(([k,,w,c])=>{tot+=w*ds[k];cs[c]=(cs[c]||0)+w*ds[k];cw[c]=(cw[c]||0)+w});
+  for(const c in cs)cs[c]=cs[c]/cw[c];
+  return{ds,cs,tot};
+}
+function lev(u,c){const v=UNS.map((m,i)=>[m,i]).filter(([m])=>m[1]==c).map(([,i])=>u[i]);const mean=v.reduce((a,b)=>a+b,0)/v.length;return{v,mean,l:rh(mean)}}
+const stars=s=>s<=25?1:s<=45?2:s<=60?3:s<=80?4:5;
+const band=p=>p<=25?0:p<=50?1:p<=75?2:3;
+const onB=p=>[25,50,75].some(b=>Math.abs(p-b)<1e-6);
+const starHtml=n=>'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i>';
+
+function arc(cx,cy,r0,r1,a0,a1){
+  const p=(r,a)=>(cx+r*Math.sin(a)).toFixed(2)+' '+(cy-r*Math.cos(a)).toFixed(2);
+  const L=a1-a0>Math.PI?1:0;
+  return `M${p(r1,a0)}A${r1} ${r1} 0 ${L} 1 ${p(r1,a1)}L${p(r0,a1)}A${r0} ${r0} 0 ${L} 0 ${p(r0,a0)}Z`;
+}
+const pt=(cx,cy,r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)];
+
+function sunburst(box,o,mode,compact){
+  const W=box.clientWidth,H=box.clientHeight;if(!W)return;
+  const {ds,cs,tot}=calc(o);
+  const names=W>=470;
+  const R2=names?Math.min(W/2-118,H/2-26):Math.min(W,H)/2-6,R1=R2*.7,R0=R2*.42,cx=W/2,cy=H/2;
+  let a=0,s='',t='';
+  ['doc','tech','cov','acc'].forEach(c=>{
+    const C=CAT[c],dims=DIM.filter(d=>d[3]==c),cwt=dims.reduce((x,d)=>x+d[2],0);
+    const a0=a,a1=a+cwt/100*2*Math.PI,[x,y]=pt(cx,cy,(R0+R1)/2,(a0+a1)/2),sp=(a1-a0)*(R0+R1)/2;
+    s+=`<path d="${arc(cx,cy,R0,R1,a0,a1)}" fill="${C.c}" stroke="#fff" stroke-width="2" data-k="c:${c}"/>`;
+    if(sp>46&&R2>110)t+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" fill="${C.tx}" font-size="${R2>150?12:10.5}" font-weight="600" pointer-events="none">${compact||R2<150?C.k:C.s}<tspan x="${x}" dy="1.25em" font-weight="400">${pc(cs[c]*100)}</tspan></text>`;
+    dims.forEach(([k,n,w])=>{
+      const b0=a,b1=a+w/100*2*Math.PI,bm=(b0+b1)/2,p=ds[k]*100;
+      if(mode==0)s+=`<path d="${arc(cx,cy,R1,R2,b0,b1)}" fill="${C.b[band(p)]}" stroke="#fff" stroke-width="2" data-k="d:${k}"/>`;
+      else{s+=`<path d="${arc(cx,cy,R1,R2,b0,b1)}" fill="#eef0f3" stroke="#fff" stroke-width="2" data-k="d:${k}"/>`;
+        if(p>0)s+=`<path d="${arc(cx,cy,R1,R1+(R2-R1)*p/100,b0,b1)}" fill="${C.c}" stroke="#fff" stroke-width="2" pointer-events="none"/>`;}
+      const [lx,ly]=pt(cx,cy,mode==0?(R1+R2)/2:R2-11,bm),fs=R2>150?11.5:10;
+      if((b1-b0)*R2>26&&R2>70){
+        if(mode==1)t+=`<rect x="${lx-16}" y="${ly-8}" width="32" height="16" rx="3" fill="#fff" opacity=".92" pointer-events="none"/>`;
+        t+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" fill="#14110f" pointer-events="none">${pc(p)}</text>`;
+      }
+      if(names){const [nx,ny]=pt(cx,cy,R2+10,bm),sn=Math.sin(bm);
+        t+=`<text x="${nx}" y="${ny}" text-anchor="${Math.abs(sn)<.15?'middle':sn>0?'start':'end'}" dominant-baseline="middle" font-size="12" fill="#4b4f5a">${n}</text>`;}
+      a=b1;
+    });
+  });
+  const big=Math.max(16,R0*.5);
+  t+=`<text x="${cx}" y="${cy-big*.12}" text-anchor="middle" dominant-baseline="middle" font-family="var(--serif)" font-weight="600" font-size="${big}" fill="#14110f">${pc(tot)}</text>`;
+  t+=`<text x="${cx}" y="${cy+big*.62}" text-anchor="middle" font-size="${Math.max(11,big*.34)}" fill="#8a5d00" letter-spacing="1">${'★'.repeat(stars(tot))}<tspan fill="#c4c8cf">${'★'.repeat(5-stars(tot))}</tspan></text>`;
+  box.innerHTML=`<svg role="img" aria-label="Label sunburst, total ${pc(tot)}, ${stars(tot)} of 5 stars">${s}${t}</svg>`;
+  box._o=o;
+}
+
+const tip=$('tip');
+function tipFor(o,k){
+  const {ds,cs}=calc(o);const [ty,id]=k.split(':');
+  if(ty=='c'){const C=CAT[id],w=DIM.filter(d=>d[3]==id).reduce((x,d)=>x+d[2],0);return `<b>${C.n}</b><br>Weight ${w}% · category score ${pc(cs[id]*100)}`}
+  const d=DIM.find(x=>x[0]==id),p=ds[id]*100,ms=MET.map((m,i)=>[m,i]).filter(([m])=>m[1]==id);
+  return `<b>${d[1]}</b> · weight ${d[2]}%<br>${ms.map(([m,i])=>`${m[0]} ${esc(m[2])}: ${esc(m[4][o[i]])}`).join('<br>')}<br>Dimension ${pc(p)} · ${(p*d[2]/100).toFixed(1)} points${onB(p)?'<br>On a Table 2 band boundary':''}`;
+}
+document.addEventListener('pointermove',e=>{
+  const el=e.target.closest&&e.target.closest('[data-k]'),box=el&&el.closest('.fig');
+  if(!el||!box||(!box._o&&!box._a)){tip.style.opacity=0;return}
+  tip.innerHTML=box._a?box._a(el.dataset.k):tipFor(box._o,el.dataset.k);
+  const tw=tip.offsetWidth,x=Math.min(e.pageX+14,document.documentElement.clientWidth-tw-8);
+  tip.style.left=x+'px';tip.style.top=(e.pageY+14)+'px';tip.style.opacity=1;
+});
+
+function specHtml(id,e,o,u,mode,h){
+  const L=c=>{const r=lev(u,c);return mode?`<b>Level ${r.l}</b> (${r.v.join(', ')}; mean ${r.mean.toFixed(2)})`:`<b>Level ${r.l}</b>`};
+  return `<h4>Data Quality and Utility Label</h4><div class="nm">${esc(e?e.n:'Custom answers')}</div><div class="fig" id="${id}" style="min-height:${h}px"></div>
+  <div class="badges"><span class="badge">${SUP.mat}: ${L('mat')}</span><span class="badge">${SUP.mod}: ${L('mod')}</span></div>
+  <div class="foot"><span>Dataset identifier (synthetic)<br><b style="word-break:break-all">${esc(urn(e))}</b></span><span>Assessment date<br><b>${META.date}</b> (simulated)</span><span>${mode?`Methodology<br><b>Draft 2026-12-02</b> · label <b>v${META.ver}</b>`:`Label version<br><b>${META.ver}</b>`}</span><span>${mode?'Assurance<br><b>Self-assessed by holder</b>':'<span class="emb">EU emblem placeholder</span>'}</span></div>
+  <p class="recon">Independent reconstruction of the Annex III label, not the official visual specification.</p>`;
+}
+
+function hero(){
+  $('hero').innerHTML=[EX[0],EX[1]].map((e,i)=>`<div><div class="spec">${specHtml('h'+i,e,e.o,e.u,0,320)}</div><p class="cap"><b>${i?'Strong data, partial reporting.':'Poor results, complete reporting.'}</b> ${esc(e.s)}</p></div>`).join('');
+  [0,1].forEach(i=>sunburst($('h'+i),EX[i].o,0,true));
+}
+function gallery(){
+  $('galgrid').innerHTML=EX.map(e=>{const t=calc(e.o).tot;return `<button class="spec" data-ex="${e.k}" aria-label="Load ${esc(e.n)}: ${pc(t)}, ${stars(t)} of 5 stars"><span class="nm" style="display:block;font-size:15px">${esc(e.n)}</span><span class="fig" id="g${e.k}" style="display:block;min-height:200px"></span><span class="small" style="display:block;color:#4b4f5a">Maturity L${lev(e.u,'mat').l} · Modification L${lev(e.u,'mod').l}</span></button>`}).join('');
+  if($('gal').open)EX.forEach(e=>sunburst($('g'+e.k),e.o,0,true));
+}
+$('gal').addEventListener('toggle',()=>{if($('gal').open)EX.forEach(e=>sunburst($('g'+e.k),e.o,0,true))});
+
+function load(k){const e=EX.find(x=>x.k==k);st.o=e.o.slice();st.u=e.u.slice();st.m=e.m.slice();st.ex=k;render()}
+
+function controls(){
+  let h='',last='';
+  MET.forEach((m,i)=>{
+    const d=DIM.find(x=>x[0]==m[1]),c=d[3];
+    if(c!=last){h+=`<h3><span class="sw" style="background:${CAT[c].c}"></span>${CAT[c].n}</h3>`;last=c}
+    h+=`<div class="row"><div class="lab"><span>${m[0]} ${esc(m[2])}${m[5]?'<span class="pp" title="Paraphrased options">≈</span>':''}</span><span>${d[1]} ${d[2]}%${m[3]<100?' · '+m[3]+'% of it':''}</span></div><div class="seg" role="group" aria-label="${esc(m[2])}">${m[4].map((t,j)=>`<button data-m="${i}" data-v="${j}" aria-pressed="${st.o[i]==j}">${esc(t)}</button>`).join('')}</div></div>`;
+  });
+  ['mat','mod'].forEach(c=>{
+    const r=lev(st.u,c);
+    h+=`<h3><span class="sw" style="background:#fff;border:1px solid #8d93a0"></span>${SUP[c]}: Level ${r.l}</h3><p class="small" style="margin:0 0 4px">Not in the total. Mean ${r.mean.toFixed(2)}, rounded half up (Annex II Section B).</p>`;
+    UNS.forEach((m,i)=>{if(m[1]!=c)return;h+=`<div class="row"><div class="lab"><span>${m[0]} ${esc(m[2])}${m[4]?'<span class="pp" title="Level descriptions not reproduced">○</span>':''}</span><span></span></div><div class="seg" role="group" aria-label="${esc(m[2])}">${m[3].map((t,j)=>`<button data-u="${i}" data-v="${j}" aria-pressed="${st.u[i]==j}">${m[4]?'':j+' · '}${esc(t)}</button>`).join('')}</div></div>`});
+  });
+  $('ctls').innerHTML=h;
+}
+
+function evidence(){
+  const e=cur();
+  if(!e){$('evd').style.display='none';return}$('evd').style.display='';
+  const rows=[...MET.map((m,i)=>[m[0]+' '+m[2],m[4][st.o[i]],m[0]]),...UNS.map((m,i)=>[m[0]+' '+m[2],(m[4]?'Level '+st.u[i]:m[3][st.u[i]]),m[0]])];
+  $('evtab').innerHTML=rows.map(([n,opt,k])=>{const ev=e.e[k];return `<tr><td>${esc(n)}</td><td>${esc(opt)}</td><td>${esc(ev?ev[0]:'Assumed: '+opt)}</td><td>${esc(ev?ev[1]:'')}</td></tr>`}).join('');
+}
+
+function outputs(){
+  const {ds,cs,tot}=calc(st.o),e=cur(),nm=e?e.n:'Custom answers',ds_=urn(e);
+  const lines=[`Data Quality and Utility Label: ${nm}.`,`Dataset identifier ${ds_} (synthetic). Assessed ${META.date} (simulated). Label version ${META.ver}.`,`Overall score ${pc(tot)}, ${stars(tot)} of 5 stars.`];
+  ['doc','tech','cov','acc'].forEach(c=>{lines.push(`${CAT[c].n}: ${pc(cs[c]*100)}.`);DIM.filter(d=>d[3]==c).forEach(d=>{lines.push(`  ${d[1]} (weight ${d[2]}%): ${pc(ds[d[0]]*100)}. `+MET.map((m,i)=>[m,i]).filter(([m])=>m[1]==d[0]).map(([m,i])=>`${m[2]}: ${m[4][st.o[i]]}`).join('; ')+'.')})});
+  ['mat','mod'].forEach(c=>{const r=lev(st.u,c);lines.push(`${SUP[c]} (not in the total): Level ${r.l} of 3.`);UNS.forEach((m,i)=>{if(m[1]==c)lines.push(`  ${m[2]}: level ${st.u[i]}.`)})});
+  lines.push('Self-assessed by the data holder.');
+  $('alt').textContent=lines.join('\n');
+  const asm=`urn:example:qul:assessment:${e?e.id:'custom'}:1`,lab=`urn:example:qul:label:${e?e.id:'custom'}:1`;
+  const M=(id,v,t,ev)=>{const r={"@id":`${asm}#${id}`,"@type":"dqv:QualityMeasurement","dqv:isMeasurementOf":{"@id":"qul:"+id},"dqv:computedOn":{"@id":ds_},"dqv:value":{"@value":v,"@type":"xsd:"+t},"prov:wasGeneratedBy":{"@id":asm}};if(ev)r["prov:wasDerivedFrom"]={"@id":`urn:example:qul:evidence:${e?e.id:'custom'}:${id}:v1`};return r};
+  const j={"@context":{"dqv":"http://www.w3.org/ns/dqv#","dcat":"http://www.w3.org/ns/dcat#","dct":"http://purl.org/dc/terms/","prov":"http://www.w3.org/ns/prov#","oa":"http://www.w3.org/ns/oa#","xsd":"http://www.w3.org/2001/XMLSchema#","qul":"urn:example:qul:"},
+   "@graph":[
+    {"@id":ds_,"@type":"dcat:Dataset","dqv:hasQualityAnnotation":{"@id":lab}},
+    {"@id":asm,"@type":["prov:Activity","qul:LabelAssessment"],"prov:used":{"@id":ds_},"prov:endedAtTime":{"@value":META.date,"@type":"xsd:date"},"prov:wasAssociatedWith":{"@id":"urn:example:qul:agent:holder"},"qul:methodologyVersion":META.meth,"qul:assuranceLevel":"self-assessed","qul:status":"current"},
+    {"@id":lab,"@type":"dqv:QualityCertificate","oa:hasTarget":{"@id":ds_},"oa:hasBody":{"@id":`${lab}#image`},"prov:wasGeneratedBy":{"@id":asm},"qul:labelVersion":META.ver},
+    ...MET.map((m,i)=>M('metric-'+m[0],st.o[i],'integer',1)),...UNS.map((m,i)=>M('metric-'+m[0],st.u[i],'integer',1)),
+    M('level-maturity',lev(st.u,'mat').l,'integer'),M('level-modification',lev(st.u,'mod').l,'integer'),
+    M('total-score',+tot.toFixed(2),'decimal'),M('stars',stars(tot),'integer')]};
+  $('dqv').textContent=JSON.stringify(j,null,2);
+}
+
+/* measured quality */
+const PRE=[[2,2,'Statistical accuracy report; all variables assessed for completeness'],[1,1,'Accuracy efforts documented; some variables assessed'],[0,0,'Neither report available']];
+function measured(){
+  const [ma,mc]=st.m,oa=st.o[5],oc=st.o[10],{tot}=calc(st.o);
+  $('macc').value=ma;$('mcom').value=mc;$('maccv').textContent=ma+'%';$('mcomv').textContent=mc+'%';
+  $('evpre').innerHTML=PRE.map(([a,c,t],i)=>`<button data-pre="${i}" aria-pressed="${oa==a&&oc==c}">${t}</button>`).join('');
+  $('dacc').style.width=(oa/2*100)+'%';$('dcom').style.width=(oc/2*100)+'%';$('dtot').textContent=pc(tot)+' · '+stars(tot)+' of 5 stars';
+  $('racc').style.width=(oa==2?ma:0)+'%';$('raccv').textContent=oa==2?`${ma}% (reported statistics)`:oa==1?'Not reported: efforts described, no statistics':'Not reported';
+  $('rcom').style.width=(oc>=1?mc:0)+'%';$('rcomv').textContent=oc==2?`${mc}% (all variables)`:oc==1?`${mc}% for the variables assessed only`:'Not reported';
+  $('mqnote').textContent=`Draft accuracy dimension ${pc(oa/2*100)} and completeness dimension ${pc(oc/2*100)}, whatever the measured values. Only the evidence buttons change the label.`;
+}
+
+/* alternative */
+const PURP=[
+{k:'stats',n:'Population health statistics',g:[['e',12,2,'Coverage of target population at least 80%'],['e',11,2,'Evidence demonstrating representativeness'],['o',1,90,'Measured completeness at least 90%'],['n','Timeliness: no metric; update frequency only optional in HealthDCAT-AP (G07)']]},
+{k:'ai',n:'Training an AI model',g:[['e',11,2,'Evidence demonstrating representativeness'],['o',0,95,'Measured accuracy at least 95%'],['o',1,95,'Measured completeness at least 95%'],['e',4,2,'Provenance in a standard representation'],['n','Bias examination: no provision identified (G08)']]},
+{k:'xb',n:'Cross-border research',g:[['e',1,2,'Data dictionary covers all variables'],['e',9,1,'Validity (conformity) assessed'],['o',1,85,'Measured completeness at least 85%'],['n','Terminology binding: not scored; coding systems are listed in the dataset description (G13)']]}];
+$('purp').innerHTML=PURP.map(p=>`<option value="${p.k}">${p.n}</option>`).join('');
+function gate(gt){
+  const [ty,a,b,t]=gt;
+  if(ty=='n')return['q',a];
+  if(ty=='e')return[st.o[a]>=b?'y':'x',t,`metric ${MET[a][0]}: ${MET[a][4][st.o[a]]}`];
+  const rep=a==0?st.o[5]==2:st.o[10]>=1,v=st.m[a];
+  if(!rep)return['q',t,a==0?'accuracy statistics not reported':'completeness not reported'];
+  return[v>=b?'y':'x',t,`measured ${v}%`+(a==1&&st.o[10]==1?' (some variables only)':'')];
+}
+function profile(){
+  const {ds,cs}=calc(st.o);
+  const tw=DIM.filter(d=>d[3]=='doc'||d[3]=='tech'),tr=tw.reduce((x,d)=>x+d[2]*ds[d[0]],0)/tw.reduce((x,d)=>x+d[2],0);
+  const P=PURP.find(p=>p.k==st.purp),R=P.g.map(gate),f=R.filter(r=>r[0]=='x').length,u=R.filter(r=>r[0]=='q').length,ok=R.length-f-u;
+  const ma=st.o[5]==2?st.m[0]+'%':'not reported',mc=st.o[10]>=1?st.m[1]+'%'+(st.o[10]==1?' (some variables)':''):'not reported';
+  $('tiles').innerHTML=`<div class="tile"><span class="small">1 · Transparency of documentation and quality assessment</span><b>${pc(tr*100)}</b><span class="small">Coverage ${pc(cs.cov*100)} · access ${pc(cs.acc*100)}</span></div>
+  <div class="tile"><span class="small">2 · Measured quality, as reported</span><b class="sm">Accuracy ${ma}<br>Completeness ${mc}</b></div>
+  <div class="tile"><span class="small">3 · Management and assurance</span><b class="sm">Maturity Level ${lev(st.u,'mat').l}<br>Self-assessed</b></div>
+  <div class="tile"><span class="small">4 · Fitness for ${esc(P.n.toLowerCase())}</span><b class="sm">${ok} met · ${f} not met · ${u} cannot tell</b></div>`;
+  $('gates').innerHTML=R.map(([r,t,d])=>{const L={y:['ok','✓ Met'],x:['no','✕ Not met'],q:['qq','? Cannot tell']}[r];return `<div class="gate"><b class="${L[0]}">${L[1]}</b><span>${esc(t)}${d?` <span class="small">· ${esc(d)}</span>`:''}</span></div>`}).join('');
+  const e=cur(),n=stars(calc(st.o).tot);
+  $('verdict').textContent=`${e?e.n:'Custom answers'}: `+(f?`${f} condition${f>1?'s':''} not met, while the label shows ${n} star${n>1?'s':''}.`:`no condition fails, but ${u} cannot be checked from the label.`);
+}
+
+function render(){
+  $('exchips').innerHTML=EX.map(e=>`<button class="chip" data-ex="${e.k}" aria-pressed="${st.ex==e.k}">${esc(e.n)}</button>`).join('');
+  const e=cur(),{cs,tot}=calc(st.o);
+  $('story').innerHTML=e?`<p><b>${esc(e.n)}.</b> ${esc(e.s)}</p><p><b>What it shows:</b> ${esc(e.w)} <span class="small">Register: ${e.g.map(g=>`<a href="#${g}">${g}</a>`).join(', ')}</span></p>`:`<p><b>Custom answers.</b> You have changed a worked example. Choose an example above to reset.</p>`;
+  $('spec').innerHTML=specHtml('main',e,st.o,st.u,st.mode,440);
+  sunburst($('main'),st.o,st.mode,false);
+  $('tot').textContent=pc(tot);$('tstars').innerHTML=starHtml(stars(tot));$('tstars').setAttribute('aria-label',stars(tot)+' of 5 stars');
+  $('tline').textContent=`Unrounded ${tot.toFixed(2)}% · ${stars(tot)} of 5 stars · ${SUP.mat} Level ${lev(st.u,'mat').l} · ${SUP.mod} Level ${lev(st.u,'mod').l}`;
+  $('cbars').innerHTML=['doc','tech','cov','acc'].map(c=>`<div class="bar"><span>${CAT[c].s}</span><span class="t"><i style="width:${cs[c]*100}%;background:${CAT[c].c}"></i></span><span class="v">${pc(cs[c]*100)}</span></div>`).join('');
+  $('m0').setAttribute('aria-pressed',st.mode==0);$('m1').setAttribute('aria-pressed',st.mode==1);
+  $('modecap').textContent=st.mode?'Proposed alternative, not in the draft and not tested for WCAG conformance: score carried by fill length as well as a printed value; level calculations, methodology version and assurance status shown (G28, G33, G35).':'As drafted, within the interpretive decisions listed under "How the score works". The score is carried by the printed value and by the shade of the category colour (Table 2).';
+  controls();evidence();outputs();measured();profile();
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ex){load(b.dataset.ex);if(b.closest('#galgrid'))$('story').scrollIntoView({block:'nearest'});return}
+  if(b.dataset.m!=null){st.o[+b.dataset.m]=+b.dataset.v;st.ex=null;render();document.querySelector(`[data-m="${b.dataset.m}"][data-v="${b.dataset.v}"]`)?.focus();return}
+  if(b.dataset.u!=null){st.u[+b.dataset.u]=+b.dataset.v;st.ex=null;render();document.querySelector(`[data-u="${b.dataset.u}"][data-v="${b.dataset.v}"]`)?.focus();return}
+  if(b.dataset.pre!=null){const [a,c]=PRE[+b.dataset.pre];st.o[5]=a;st.o[10]=c;st.ex=null;render();document.querySelector(`[data-pre="${b.dataset.pre}"]`)?.focus();return}
+  if(b.id=='m0'||b.id=='m1'){st.mode=b.id=='m1'?1:0;render();return}
+  if(b.dataset.copy){const fail=()=>{b.textContent='Select and copy'};try{navigator.clipboard.writeText($(b.dataset.copy).textContent).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},fail)}catch(x){fail()}return}
+  if(b.dataset.show){load(b.dataset.show);if(b.dataset.mode){st.mode=+b.dataset.mode;render()}$('bench').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+  if(b.dataset.gf!=null){st.gf=b.dataset.gf;greg();return}
+  if(b.dataset.sf!=null){st.sf=b.dataset.sf;greg();return}
+});
+$('purp').addEventListener('change',e=>{st.purp=e.target.value;profile()});
+['macc','mcom'].forEach((id,i)=>$(id).addEventListener('input',e=>{st.m[i]=+e.target.value;measured();profile()}));
+
+/* scoring section */
+$('split1').innerHTML=['doc','tech','cov','acc'].map(c=>{const w=DIM.filter(d=>d[3]==c).reduce((x,d)=>x+d[2],0);return `<div style="flex:${w};background:${CAT[c].c};color:${CAT[c].tx}" title="${CAT[c].n} ${w}%">${w>10?CAT[c].s+' ':''}${w}%</div>`}).join('');
+$('split2').innerHTML=`<div style="flex:78;background:var(--ink);color:var(--bg)">Documentation and quality assessment · 78%</div><div style="flex:13;background:#FDCD02;color:#14110f">Coverage · 13%</div><div style="flex:9;background:#004190;color:#fff" title="Access and provision 9%">9%</div>`;
+$('wtab').innerHTML=DIM.map(d=>`<tr><td>${d[1]}</td><td><span class="st"><span class="sw" style="background:${CAT[d[3]].c}"></span>${CAT[d[3]].s}</span></td><td class="n">${d[2]}%</td><td class="n">${MET.filter(m=>m[1]==d[0]).map(m=>m[4].length).join(' + ')}</td></tr>`).join('');
+$('startab').innerHTML=[['0–25%',1],['over 25–45%',2],['over 45–60%',3],['over 60–80%',4],['over 80–100%',5]].map(([r,n])=>`<tr><td>${r}</td><td><span class="stars" style="font-size:16px" aria-label="${n} stars">${starHtml(n)}</span></td></tr>`).join('');
+$('bandtab').innerHTML=['doc','tech','cov','acc'].map(c=>`<tr><td>${CAT[c].s}</td><td><span style="display:inline-flex;gap:2px">${CAT[c].b.map((h,i)=>`<span title="${['0–25','25–50','50–75','75–100'][i]}% · ${h}" style="width:30px;height:22px;border-radius:3px;background:${h};border:1px solid #0001"></span>`).join('')}</span></td><td class="n">${CAT[c].cr} : 1</td></tr>`).join('');
+
+/* Article 78(3): [point, element, status, label, required (2026/2098), optional (HealthDCAT-AP)] */
+const A78=[
+['a','Metadata, data dictionary, data source','L','Dimensions 1 and 3','21 Provenance, 26 Variables, 27 Generated by',''],
+['a','Supporting documentation, data model','P','Dimension 2; data model only implicitly','6 Conforms to, 16 Is structured',''],
+['a','Formats and standards used','D','No dedicated metric','9 Distribution (format), 6 Conforms to, 4 Coding system, 3 Code values',''],
+['b','Completeness, accuracy, validity, consistency','P','Dimensions 4, 7, 8, 9, assessed as reporting','None','Quality annotation (optional) can link the label'],
+['b','Uniqueness','D','No dedicated metric','Proxy only: 19 Number of records, 20 Number of unique individuals',''],
+['b','Timeliness','O','No dedicated metric','None','Update frequency (optional)'],
+['c','Maturity, review and audit processes','L','Metrics 13–15 (level, not in the total)','None',''],
+['c','Bias examination','N','No dedicated metric','None','None identified'],
+['d','Population coverage, representativeness','L','Dimensions 10 and 11','10 Geographic coverage only','Population coverage (free text), typical age range'],
+['d','Time period','D','No dedicated metric','23 Temporal coverage, where temporal information exists',''],
+['d','Average time a person appears','N','No dedicated metric','None','None identified'],
+['e','Time to provide data after a permit or approved request','P','Metric 12; data permit route only (G21)','None',''],
+['e','Delay between collection and inclusion','N','No dedicated metric','None','None identified'],
+['f','Merging, adding and linking data','L','Metrics 16–17 (level, not in the total)','21 Provenance, 27 Generated by (partly)','']];
+const SC={L:['Assessed by the label','#1d2bd8','✓','#fff'],P:['Partly assessed by the label','#8f97ec','½','#14110f'],D:['Required in the dataset description, not on the label','#0f766e','D','#fff'],O:['Optional in HealthDCAT-AP only','#b8bcc6','O','#14110f'],N:['No provision identified','url(#hat)','✕','#fff']};
+const PT={a:'Data documentation',b:'Technical quality',c:'Data quality management and bias',d:'Population coverage and time',e:'Information on access and provision',f:'Data enrichment'};
+const swc=k=>k=='N'?'repeating-linear-gradient(45deg,#c2410c 0 3px,#e6a283 3px 5px)':SC[k][1];
+function a78(){
+  const box=$('a78fig'),W=box.clientWidth,H=box.clientHeight;if(!W)return;
+  const R2=Math.min(W,H)/2-8,R1=R2*.66,R0=R2*.3,cx=W/2,cy=H/2,step=2*Math.PI/A78.length;
+  let s=`<defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#c2410c"/><line x1="0" y1="0" x2="0" y2="6" stroke="#fff" stroke-width="2" opacity=".55"/></pattern></defs>`,t='';
+  'abcdef'.split('').forEach(p=>{
+    const idx=A78.map((r,i)=>[r,i]).filter(([r])=>r[0]==p).map(([,i])=>i),a0=idx[0]*step,a1=(idx.at(-1)+1)*step,[x,y]=pt(cx,cy,(R0+R1)/2,(a0+a1)/2);
+    s+=`<path d="${arc(cx,cy,R0,R1,a0,a1)}" fill="#e9eaf2" stroke="#fff" stroke-width="2" data-k="p:${p}"/>`;
+    t+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="var(--serif)" font-weight="600" font-size="${Math.max(13,R2*.09)}" fill="#14110f" pointer-events="none">(${p})</text>`;
+  });
+  A78.forEach((r,i)=>{const a0=i*step,a1=a0+step,[x,y]=pt(cx,cy,(R1+R2)/2,(a0+a1)/2),S=SC[r[2]];
+    s+=`<path d="${arc(cx,cy,R1,R2,a0,a1)}" fill="${S[1]}" stroke="#fff" stroke-width="2" data-k="e:${i}"/>`;
+    if(R2>120)t+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="${S[3]}" pointer-events="none">${S[2]}</text>`;});
+  const n0=A78.filter(r=>r[2]=='N').length;
+  t+=`<text x="${cx}" y="${cy-6}" text-anchor="middle" font-family="var(--serif)" font-weight="600" font-size="${Math.max(18,R0*.42)}" fill="#b3361a">${n0}</text><text x="${cx}" y="${cy+R0*.32}" text-anchor="middle" font-size="11" fill="#4b4f5a">no provision</text>`;
+  box.innerHTML=`<svg role="img" aria-label="Article 78(3): ${A78.filter(r=>'DON'.includes(r[2])).length} grouped elements without a dedicated metric; ${n0} with no provision identified">${s}${t}</svg>`;
+  box._a=k=>{const [ty,v]=k.split(':');if(ty=='p')return `<b>Article 78(3)(${v})</b><br>${PT[v]}`;const r=A78[+v];return `<b>(${r[0]}) ${esc(r[1])}</b><br>${SC[r[2]][0]}<br>Label: ${esc(r[3])}<br>Description: ${esc(r[4])}${r[5]?'<br>Optional: '+esc(r[5]):''}`};
+}
+$('a78key').innerHTML=Object.entries(SC).map(([k,v])=>`<span class="badge"><span class="st"><span class="sw" style="background:${swc(k)}"></span><b>${v[2]}</b> ${v[0]}</span></span>`).join('');
+$('a78tab').innerHTML=A78.map(r=>`<tr><td>(${r[0]})</td><td>${esc(r[1])}<br><span class="st small"><span class="sw" style="background:${swc(r[2])}"></span>${SC[r[2]][0]}</span></td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${esc(r[5]||'—')}</td></tr>`).join('');
+
+/* Register: [id, status, severity, confidence, provision, finding, change, show, revised] */
+const CD='Confirmed defect',DA='Drafting ambiguity',LI='Legal interpretation',GG='Governance gap',DW='Design weakness',AF='Analytical finding',PI='Proposed improvement';
+const G=[
+['G01',AF,'H','H','Annex I metrics 4–9; Annex II','The six technical-quality metrics (54% of weight) assess the existence and extent of quality reporting, not its results. A dataset can score maximum on all six, and reach five stars, while its reports show poor accuracy or completeness.','Present the total as a documentation and transparency score, or score each technical dimension on standard quantitative indicators (% missing per mandatory variable, % values conformant, duplicate rate, median lag).','A',1],
+['G02',AF,'M','M','Recital 5','Maturity and data modification are kept out of the total because they do not assess the dataset itself. Reporting metrics arguably fail the same test but are included.','Apply the recital 5 reasoning consistently, or explain the difference.','A'],
+['G03',PI,'L','M','Annex II Section A','Ordinal options are converted to equally spaced values without a stated rationale.','State and justify the equal-spacing assumption, or set values per option.',''],
+['G04',PI,'M','H','Annex II Table 1; Annex III Table 1','The draft does not supply evidence for the dimension weights or the star thresholds, and has no review clause.','Publish the rationale; review after two years of application.','',1],
+['G05',LI,'L','H','Art 78(3)(a); Reg 2026/2098 Annex Part B','Formats and standards have no dedicated metric, but the dataset description must carry them (elements 3, 4, 6 and 9). They are not shown on the label.','Cross-refer to the description elements and show them on the label.','',1],
+['G06',LI,'M','M','Art 78(3)(b); Reg 2026/2098','No metric for uniqueness. The description requires the number of records and of unique individuals (elements 19, 20), but their ratio is not a measure of duplicate records.','Add a duplicate-record indicator.','',1],
+['G07',LI,'M','H','Art 78(3)(b); Reg 2026/2098','No metric for timeliness, and no required description element for update frequency. HealthDCAT-AP can carry frequency only optionally.','Add a timeliness indicator (e.g. median lag from event to availability).','',1],
+['G08',LI,'H','H','Art 78(3)(c)','No metric for bias examination, and no provision identified in the dataset description.','Add a bias-examination metric.','',1],
+['G09',LI,'L','H','Art 78(3)(d); Reg 2026/2098','Time period has no metric, but temporal coverage is a required description element (23) where temporal information exists. It is not shown on the label.','Show temporal coverage on the label from the description.','',1],
+['G10',LI,'M','M','Art 78(3)(d)','No metric or description element for the average time a person appears in the dataset.','Add the indicator, or state why it does not apply.','',1],
+['G11',LI,'M','H','Art 78(3)(e)','No metric or description element for the delay between collection and inclusion.','Add the indicator.','',1],
+['G12',PI,'M','M','Art 78(6); recitals','Article 78(6) requires account of AI Act Article 10. The draft does not refer to it; that does not by itself show it was not considered.','Add a recital on Article 10 and link it to a bias metric (G08).',''],
+['G13',AF,'H','M','Metrics 1.2, 6, 8, 16','Semantic interoperability is only indirectly assessed, through coherence, validity (conformity) and the data dictionary. No metric tests whether meaning is specified and preserved for reuse; common data model mapping sits outside the total.','Credit computable semantic definitions, terminology bindings, controlled value sets, versioned conceptual models, transformation provenance and demonstrated preservation of meaning.','',1],
+['G14',DA,'L','H','Metric 1.1','Option 2 requires optional HealthDCAT-AP metadata, which has many optional properties.','Name the set of optional properties required.',''],
+['G15',DA,'L','M','Metric 2','Combines ethics approval, clinical protocols and regulatory compliance in one metric.','Separate legal basis and ethics from protocol adherence; define deviation.',''],
+['G16',DA,'L','H','Metric 3.2','Cites "the standard for representing provenance information" without naming it.','Name it (e.g. W3C PROV-O).',''],
+['G17',DA,'M','M','Metrics 4–7','Definitions overlap: precision as both granularity and repeatability; coherence and consistency hard to tell apart.','Align with ISO/IEC 25012 or ISO/IEC 5259; give one example per dimension.',''],
+['G18',DA,'L','M','Metric 9','Completeness is described by its assessment, not as a property of the data.','Define completeness as the share of expected values present.',''],
+['G19',AF,'M','M','Metrics 10, 11','Representativeness and coverage are distinct properties, and two dimensions are appropriate. But the top options overlap, so complete inclusion can be rewarded twice, and no rule keeps the two answers consistent.','Remove the overlap at the top of the scales; add a cross-metric consistency rule.','',1],
+['G20',GG,'H','M','Metric 11; Art 2(5)','The holder determines the target population, within the purpose of collection. Different definitions can move coverage between bands; the label does not show the definition and metric 11 has no means of verification.','Publish the population definition and denominator source and show them on the label.','H2',1],
+['G21',CD,'M','M','Metric 12; Art 78(3)(e); Art 60(2)','Article 78(3)(e) names two reference points, a data permit or an approved health data request; metric 12 covers only the permit. Article 60(2) sets a separate holder-to-HDAB deadline, and the relationship is unexplained. The delivery time is a forecast with no evidence.','Add the request-approval route; explain the relation to Article 60(2); base the value on observed delivery once available.','',1],
+['G22',DA,'L','M','Metrics 13–15','Levels resemble a capability maturity model but cite none; one level description in metric 15 is garbled.','Reference a recognised model; correct the text.',''],
+['G23',PI,'L','L','Metric 17','The top option requires a peer-reviewed algorithm; linkage quality may matter more to users.','Score documented linkage method and linkage quality indicators.',''],
+['G24',LI,'M','L','Art 3(1); recital 1','On one reading, the exclusion for collection incidental to funded activity rests only in a recital.','Move the test into Article 3, with a rule for borderline national collections.','',1],
+['G25',DA,'M','H','Art 3','The act does not say whether a label attaches to a dataset, a release or a series.','Follow DCAT: label per dataset or release; the series links to the latest label.',''],
+['G26',PI,'M','M','Art 3(7)','Annual review is a minimum, but a new release, which changes completeness and coverage, does not trigger reassessment.','Require relabelling on each release.','',1],
+['G27',PI,'M','M','Art 3(2)','Voluntary labelling will be uneven; a missing label may be read as a poor one.','Show "not assessed" distinctly in catalogues.',''],
+['G28',GG,'H','H','Annex III; recital 8','Labels are self-assessed and need not be validated, but the label does not say so and carries the EU emblem.','State self-assessed or verified on the label; qualify the emblem.','A:1'],
+['G29',PI,'M','H','Annex I means of verification','Evidence is by hyperlink; links break and documents change. Some evidence may be disclosive.','Persistent, versioned identifiers; access-controlled report with public summary.',''],
+['G30',GG,'M','M','Art 78(4); recital 8','Revocation applies under specified statutory conditions, but the draft sets no procedure for it.','Set notice, correction period, catalogue display and reissue steps.','',1],
+['G31',PI,'H','H','Art 3(5); recital 7','Structured scores are required, but the representation awaits further HealthDCAT-AP development, with no date.','Specify the representation at least 18 months before 26 March 2029.',''],
+['G32',CD,'L','H','Recitals 5, 6; Annexes I–III','Category names differ across recitals and annexes.','Fix one controlled name per category.',''],
+['G33',DA,'M','H','Annex III point 3(g)','"Label version number" does not separate the methodology version from the assessment version.','Record both, on an assessment record distinct from the dataset.','A:1'],
+['G34',PI,'L','M','Recital 9','No commitment that the Commission tool will be open source or have an API, which bulk labelling needs.','Publish the tool as open source with an API.',''],
+['G35',AF,'M','M','Annex III Table 2','Adjacent shades contrast at 1.07–1.56 : 1. Where percentages are printed, the information is also in text, so this alone does not establish WCAG non-conformance. At thumbnail size, where numbers are illegible, colour carries the score.','Add a second visual cue (e.g. fill length), a text alternative and a compact list variant.','M:1',1],
+['G36',DA,'L','M','Annex III Table 2','The interval notation ("0 % ≤ 25 %", "25 % ≤ 50 %") is malformed. Read as overlapping intervals, 25% falls in two bands, and every middle answer on a three-option dimension (50%) sits on a boundary. Other readings are possible.','Use half-open intervals, as in the star table.','M',1],
+['G37',DW,'M','H','Annex III Table 1','A total of 0% displays one star. This is an explicit design decision, but it makes a zero score look like a weak real one.','Start at zero stars or show "not scored".','Z',1],
+['G38',AF,'M','H','Annex II Section B; Annex III Table 2','The rounded mean conceals variation within a category: maturity levels 3, 3 and 0 give Level 2, hiding an infrastructure score of zero; levels 1 and 0 give Level 1. Table 2 also gives no colours for these two categories.','Show the constituent levels, or the minimum, alongside the rounded level.','A:1',1],
+['G39',DA,'L','M','Annex III figure','The draft does not state whether segment angles follow weights; narrow segments are unreadable at thumbnail size.','State the geometry; define a list-view variant.',''],
+['G40',DA,'L','H','Annex III figure; recital 6; metrics 13, 15','Figure callouts a–h against a list of (a)–(g); typos in metrics 13 and 15 and recital 6.','Align the callouts and correct the text.',''],
+['G41',AF,'L','H','Metric 1.1','Meeting the mandatory HealthDCAT-AP metadata scores zero; only recommended and optional metadata earn points. This looks deliberate but is not explained.','Explain the baseline in a recital so users read 0 correctly.','Z'],
+['G42',AF,'H','H','Annex II; Art 78(3)','No treatment of metrics that do not apply. Article 78(3) applies "where applicable", but scoring zero penalises, omitting reweights, and maximum credit inflates.','Define a "not applicable" value and how weights are redistributed.',''],
+['G43',AF,'H','H','Annex I; Annex II','The label cannot tell unknown, unassessed and demonstrated poor quality apart. Unknown or unassessed values score zero, while demonstrated poor quality can score the maximum if comprehensively reported.','Add explicit "not assessed" and "unknown" states, shown on the label.','Z',1],
+['G44',PI,'H','M','Annex II','No minimum thresholds, so strength in one dimension compensates for failure in another.','Add minimum conditions, or report components and purpose checks instead of one total.',''],
+['G45',PI,'H','M','Annex I','No assessment of suitability for a stated secondary-use purpose.','Let catalogues test labels against purpose profiles set by the EHDS Board.',''],
+['G46',PI,'M','M','Annex I','No consistent treatment of uncertainty or confidence in quality measurements.','Require confidence intervals or sample sizes where measurements are estimates.',''],
+['G47',DA,'M','M','Art 3','Dataset version and assessment scope are under-specified (overlaps G25).','Record dataset version and scope of assessment on each label.',''],
+['G48',AF,'M','M','Metrics 13, 15','Automation is rewarded as maturity in metrics 13 and 15 without evidence that it works. Metric 14 instead rewards demonstrated and externally verified compliance.','Require evidence of effectiveness for automated processes (e.g. defects detected and resolved).','',1],
+['G49',PI,'M','M','Metric 16','No mechanism to record semantic loss during transformation (overlaps G13).','Record mappings and known loss with the transformation provenance.',''],
+['G50',GG,'M','M','Annex I; recital 8','Assessment evidence is not distinguished from assurance of the assessment (overlaps G28).','Record who assessed, how, and whether it was verified.',''],
+['G51',AF,'M','M','Metrics 4–9','No treatment of quality variation between variables, sources or population subgroups; "some variables" hides which.','Report results per variable group and subgroup in the evidence.','']];
+const SV={H:'High',M:'Medium',L:'Low'},SO={H:0,M:1,L:2};
+function greg(){
+  const ss=['All',CD,DA,LI,GG,DW,AF,PI];
+  $('gchips').innerHTML=ss.map(t=>`<button class="chip" data-gf="${t}" aria-pressed="${st.gf==t}">${t} <span>${t=='All'?G.length:G.filter(g=>g[1]==t).length}</span></button>`).join('');
+  $('schips').innerHTML=['All','H','M','L'].map(t=>`<button class="chip" data-sf="${t}" aria-pressed="${st.sf==t}">${t=='All'?'Any severity':SV[t]+' severity'} <span>${t=='All'?G.length:G.filter(g=>g[2]==t).length}</span></button>`).join('');
+  $('gtab').innerHTML=G.filter(g=>(st.gf=='All'||g[1]==st.gf)&&(st.sf=='All'||g[2]==st.sf)).sort((a,b)=>SO[a[2]]-SO[b[2]]||SO[a[3]]-SO[b[3]]||a[0].localeCompare(b[0])).map(g=>{const [ex,md]=(g[7]||'').split(':');return `<tr id="${g[0]}"><td><b>${g[0]}</b>${g[8]?'<br><span class="tag rev">revised</span>':''}${+g[0].slice(1)>=42?'<br><span class="tag">added on review</span>':''}</td><td><span class="sev sev${g[2]}">${SV[g[2]]}</span><br><span class="small">confidence ${SV[g[3]].toLowerCase()}</span></td><td><span class="tag">${g[1]}</span></td><td>${esc(g[4])}</td><td>${esc(g[5])}</td><td>${esc(g[6])}</td><td>${ex?`<button class="btn" data-show="${ex}"${md?` data-mode="${md}"`:''}>Show</button>`:''}</td></tr>`}).join('');
+}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(/^G\d\d$/.test(h)&&(st.gf!='All'||st.sf!='All')){st.gf='All';st.sf='All';greg();document.getElementById(h)?.scrollIntoView()}});
+
+/* self-tests */
+function tests(){
+  const T=[];
+  const exp={A:[84.83,5,2,1],B:[63.07,4,2,2],H1:[78.77,4,1,1],H2:[80.77,5,1,1],M:[51.83,3,1,1],Z:[0,1,0,0]};
+  EX.forEach(e=>{const t=calc(e.o).tot,[s,n,l1,l2]=exp[e.k],got=[t.toFixed(2),stars(t),lev(e.u,'mat').l,lev(e.u,'mod').l];
+    T.push([`Example ${e.k}: total, stars, levels`,`${s.toFixed(2)}%, ${n}★, L${l1}/L${l2}`,`${got[0]}%, ${got[1]}★, L${got[2]}/L${got[3]}`,+got[0]==s&&got[1]==n&&got[2]==l1&&got[3]==l2]);});
+  T.push(['Dimension weights sum to 100','100',String(DIM.reduce((x,d)=>x+d[2],0)),DIM.reduce((x,d)=>x+d[2],0)==100]);
+  const mw=DIM.every(d=>MET.filter(m=>m[1]==d[0]).reduce((x,m)=>x+m[3],0)==100);T.push(['Metric weights sum to 100 within each dimension','yes',mw?'yes':'no',mw]);
+  const r=[rh(0.5),rh(1.5),rh(2.5),rh(5/3),rh(1/3),rh(2)].join(',');T.push(['Half-up rounding of 0.5, 1.5, 2.5, 1.67, 0.33, 2 (levels 3,3,0)','1,2,3,2,0,2',r,r=='1,2,3,2,0,2']);
+  const mx=calc(MET.map(m=>m[4].length-1)).tot;T.push(['All maximum answers','100.00%',mx.toFixed(2)+'%',Math.abs(mx-100)<1e-9]);
+  const save=st.m.slice();st.m=[0,0];const lo=calc(st.o).tot;st.m=[100,100];const hi=calc(st.o).tot;st.m=save;
+  T.push(['Measured accuracy and completeness 0% → 100%, same reporting: change in total','0.00',(hi-lo).toFixed(2),hi===lo]);
+  const pass=T.filter(t=>t[3]).length;
+  $('tests').innerHTML=T.map(t=>`<tr><td>${t[0]}</td><td class="n">${t[1]}</td><td class="n">${t[2]}</td><td class="${t[3]?'ok':'no'}"><b>${t[3]?'Pass':'Fail'}</b></td></tr>`).join('');
+  $('testsum').textContent=`${pass} of ${T.length} tests pass. Expected values for examples A, H1, H2, M and Z match the independent recalculation in review; B was revised in version 3.`;
+}
+
+hero();render();greg();a78();tests();gallery();
+const ro=new ResizeObserver(()=>{[0,1].forEach(i=>$('h'+i)&&sunburst($('h'+i),EX[i].o,0,true));$('main')&&sunburst($('main'),st.o,st.mode,false);a78();if($('gal').open)EX.forEach(e=>sunburst($('g'+e.k),e.o,0,true))});
+ro.observe(document.body);
+}
+</script>
+<script>
+(function(){
+ const root=document.documentElement;let saved;try{saved=localStorage.getItem('ahi-theme');}catch(e){}if(saved==='light'||saved==='dark')root.dataset.theme=saved;
+ const theme=document.getElementById('themeToggle');theme?.setAttribute('aria-pressed',String(root.dataset.theme==='dark'));theme?.addEventListener('click',()=>{const next=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=next;try{localStorage.setItem('ahi-theme',next);}catch(e){}theme.setAttribute('aria-pressed',String(next==='dark'));});
+ const menu=document.getElementById('menuToggle'),nav=document.getElementById('siteNav');menu?.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu?.setAttribute('aria-expanded','false');}));
+ const update=()=>{const d=document.documentElement,total=d.scrollHeight-d.clientHeight,pct=total?Math.min(100,Math.max(0,(d.scrollTop/total)*100)):0;root.style.setProperty('--scroll',pct+'%');};addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();
+})();
+</script>
+</body>
+</html>
